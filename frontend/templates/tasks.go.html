@@ -12,7 +12,7 @@
 {{ end }}
 
 {{ define "ChangeTasksDescription"}}
-<input type="text" name="new_description" hx-put="/task/description" hx-trigger="keyup[key=='Enter']"
+<input type="text" name="new_description" value="{{ . }}" hx-put="/task/description" hx-trigger="keyup[key=='Enter']"
   hx-include="previous input[name='task_id']" hx-swap="outerHTML">
 {{ end }}
 

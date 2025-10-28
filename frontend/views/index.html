@@ -13,7 +13,7 @@
   {{ range .Subjects }}
   <details class="subject">
     <summary id="{{ .ID }}">
-      <p class="subject-name" hx-get="/subject/name" hx-swap="outerHTML">{{ .Name }}</p>
+        <p class="subject-name" hx-get="/subject/name" hx-vals="js:{pastSubjectName: this.innerText}" hx-swap="outerHTML">{{ .Name }}</p>
       <div class="utils">
         <button class="add-task" hx-get="/task/add" hx-target="next ul" hx-swap="beforebegin">+</button>
         <span hx-delete="/subject/delete" hx-include="next input[name='subject_id']"><img src="/app/svg/trash.svg"
@@ -26,7 +26,7 @@
       {{ range $tasks }}
       <li class="task" id="{{ .ID }}">
         <input type="hidden" name="task_id" value="{{ .ID }}">
-        <p class="task-description" hx-get="/task/description" hx-swap="outerHTML">{{ .Description }}</p>
+          <p class="task-description" hx-get="/task/description" hx-vals="js:{pastTaskDescription: this.innerText}" hx-swap="outerHTML">{{ .Description }}</p>
         <p class="task-due-date" hx-get="/task/due-date" hx-swap="outerHTML">
           Due date: {{ .DueDate.Format "02/01/2006 03:04 PM" }}
         </p>

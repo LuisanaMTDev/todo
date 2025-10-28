@@ -15,7 +15,7 @@ import (
 )
 
 type config struct {
-	DbConnection *gosql_queries.Queries
+	DBQueries *gosql_queries.Queries
 	Platform     string
 }
 
@@ -43,7 +43,7 @@ func main() {
 
 	dbQueries := gosql_queries.New(db)
 	handler := http.NewServeMux()
-	serverConfig := config{DbConnection: dbQueries, Platform: platform}
+	serverConfig := config{DBQueries: dbQueries, Platform: platform}
 	server := http.Server{Handler: handler, Addr: ":8081"}
 	log.Printf("Running platfotm: %s", serverConfig.Platform)
 
@@ -51,7 +51,7 @@ func main() {
 
 	handler.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 
-		subjects, err := serverConfig.DbConnection.GetAllSubjects(r.Context())
+		subjects, err := serverConfig.DBQueries.GetAllSubjects(r.Context())
 
 		if err != nil {
 			log.Printf("Error while getting subjects: %s", err)
@@ -62,7 +62,7 @@ func main() {
 		tasksBySubjects := make(map[string][]gosql_queries.Task)
 
 		for _, subject := range subjects {
-			subjectsTasks, err := serverConfig.DbConnection.GetAllTasksBySubject(r.Context(), subject.ID)
+			subjectsTasks, err := serverConfig.DBQueries.GetAllTasksBySubject(r.Context(), subject.ID)
 
 			if err != nil {
 				log.Printf("Error while getting tasks by subjects: %s", err)
@@ -98,7 +98,7 @@ func main() {
 			return
 		}
 
-		lastSubjectID, err := serverConfig.DbConnection.GetLastSubjectId(r.Context())
+		lastSubjectID, err := serverConfig.DBQueries.GetLastSubjectId(r.Context())
 
 		if err != nil {
 			log.Printf("Error getting last subject ID: %s", err)
@@ -118,7 +118,7 @@ func main() {
 
 		newSubjectData := gosql_queries.AddSubjectParams{ID: newSubjectID, Name: r.FormValue("name")}
 
-		err = serverConfig.DbConnection.AddSubject(r.Context(), newSubjectData)
+		err = serverConfig.DBQueries.AddSubject(r.Context(), newSubjectData)
 
 		if err != nil {
 			log.Printf("Error adding a new subject: %s", err)
@@ -143,7 +143,7 @@ func main() {
 			return
 		}
 
-		lastTaskID, err := serverConfig.DbConnection.GetLastTaskID(r.Context())
+		lastTaskID, err := serverConfig.DBQueries.GetLastTaskID(r.Context())
 		if err != nil {
 			log.Printf("Error getting last task ID: %s", err)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -167,7 +167,7 @@ func main() {
 			SubjectID:   r.FormValue("subject_id"),
 		}
 
-		err = serverConfig.DbConnection.AddTask(r.Context(), newTaskData)
+		err = serverConfig.DBQueries.AddTask(r.Context(), newTaskData)
 		if err != nil {
 			log.Printf("Error adding a new task: %s", err)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -186,7 +186,7 @@ func main() {
 			return
 		}
 
-		_, err = serverConfig.DbConnection.ModifyTaskState(r.Context(), gosql_queries.ModifyTaskStateParams{
+		_, err = serverConfig.DBQueries.ModifyTaskState(r.Context(), gosql_queries.ModifyTaskStateParams{
 			ID:    r.FormValue("task_id"),
 			State: r.FormValue("state"),
 		})
@@ -202,7 +202,14 @@ func main() {
 
 	handler.HandleFunc("GET /task/description", func(w http.ResponseWriter, r *http.Request) {
 		tmpl := template.Must(template.ParseFiles("./frontend/templates/tasks.go.html"))
-		tmpl.ExecuteTemplate(w, "ChangeTasksDescription", "")
+		if err := r.ParseForm(); err != nil {
+			log.Printf("Error decoding request body: %s", err)
+			w.WriteHeader(http.StatusInternalServerError)
+			// TODO: Return some html indicating the error that occurs and what the user can do next.
+			return
+		}
+		pastTaskDescription := r.FormValue("pastTaskDescription")
+		tmpl.ExecuteTemplate(w, "ChangeTasksDescription", pastTaskDescription)
 	})
 
 	handler.HandleFunc("PUT /task/description", func(w http.ResponseWriter, r *http.Request) {
@@ -213,7 +220,7 @@ func main() {
 			return
 		}
 
-		_, err := serverConfig.DbConnection.ModifyTaskDescription(r.Context(), gosql_queries.ModifyTaskDescriptionParams{
+		_, err := serverConfig.DBQueries.ModifyTaskDescription(r.Context(), gosql_queries.ModifyTaskDescriptionParams{
 			ID:          r.FormValue("task_id"),
 			Description: r.FormValue("new_description"),
 		})
@@ -242,7 +249,7 @@ func main() {
 			return
 		}
 
-		_, err := serverConfig.DbConnection.ModifyTaskDueDate(r.Context(), gosql_queries.ModifyTaskDueDateParams{
+		_, err := serverConfig.DBQueries.ModifyTaskDueDate(r.Context(), gosql_queries.ModifyTaskDueDateParams{
 			ID:          r.FormValue("task_id"),
 			Datetime: r.FormValue("new_due_date"),
 		})
@@ -253,7 +260,7 @@ func main() {
 			return
 		}
 
-		task, err := serverConfig.DbConnection.GetTaskByID(r.Context(), r.FormValue("task_id"))
+		task, err := serverConfig.DBQueries.GetTaskByID(r.Context(), r.FormValue("task_id"))
 		if err != nil {
 			log.Printf("Error while getting task: %s", err)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -267,7 +274,14 @@ func main() {
 
 	handler.HandleFunc("GET /subject/name", func(w http.ResponseWriter, r *http.Request) {
 		tmpl := template.Must(template.ParseFiles("./frontend/templates/subjects.go.html"))
-		tmpl.ExecuteTemplate(w, "ChangeSubjectName", "")
+		if err := r.ParseForm(); err != nil {
+			log.Printf("Error decoding request body: %s", err)
+			w.WriteHeader(http.StatusInternalServerError)
+			// TODO: Return some html indicating the error that occurs and what the user can do next.
+			return
+		}
+		pastSubjectName := r.FormValue("pastSubjectName")
+		tmpl.ExecuteTemplate(w, "ChangeSubjectName", pastSubjectName)
 	})
 
 	handler.HandleFunc("PUT /subject/name", func(w http.ResponseWriter, r *http.Request) {
@@ -278,7 +292,7 @@ func main() {
 			return
 		}
 
-		_, err := serverConfig.DbConnection.ModifySubjectName(r.Context(), gosql_queries.ModifySubjectNameParams{
+		_, err := serverConfig.DBQueries.ModifySubjectName(r.Context(), gosql_queries.ModifySubjectNameParams{
 			ID:   r.FormValue("subject_id"),
 			Name: r.FormValue("new_name"),
 		})
@@ -301,7 +315,7 @@ func main() {
 			return
 		}
 
-		err = serverConfig.DbConnection.DeleteTask(r.Context(), r.FormValue("task_id"))
+		err = serverConfig.DBQueries.DeleteTask(r.Context(), r.FormValue("task_id"))
 		if err != nil {
 			log.Printf("Error while deleting task: %s", err)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -319,7 +333,7 @@ func main() {
 			return
 		}
 
-		_, err = serverConfig.DbConnection.DeleteSubject(r.Context(), r.FormValue("subject_id"))
+		_, err = serverConfig.DBQueries.DeleteSubject(r.Context(), r.FormValue("subject_id"))
 		if err != nil {
 			log.Printf("Error while deleting subject: %s", err)
 			w.WriteHeader(http.StatusInternalServerError)

@@ -9,7 +9,7 @@
 {{ end }}
 
 {{ define "ChangeSubjectName" }}
-<input type="text" name="new_name" hx-put="/subject/name" hx-trigger="keyup[key=='Enter']"
+<input type="text" name="new_name" value="{{ . }}" hx-put="/subject/name" hx-trigger="keyup[key=='Enter']"
   hx-include="next input[name='subject_id']" hx-swap="outerHTML">
 {{ end }}
 
