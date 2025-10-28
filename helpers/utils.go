@@ -1,4 +1,4 @@
-package main
+package helpers
 
 import (
 	"log"
@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func increaseID(ID string) (string, error) {
+func IncreaseID(ID string) (string, error) {
 	parts := strings.Split(ID, "-")
 	num, err := strconv.Atoi(parts[1])
 	if err != nil {
