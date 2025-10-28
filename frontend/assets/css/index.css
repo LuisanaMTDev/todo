@@ -4,6 +4,10 @@ body {
   gap: 1rem;
 }
 
+#utils-buttons {
+  align-self: center;
+}
+
 .add-subject {
   width: fit-content;
   align-self: center;

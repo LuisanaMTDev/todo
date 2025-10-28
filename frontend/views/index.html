@@ -9,7 +9,10 @@
 </head>
 
 <body>
-  <button class="add-subject" hx-get="/subject/add" hx-swap="afterend">+</button>
+    <div id="utils-buttons">
+      <button class="add-subject" hx-get="/subject/add" hx-swap="afterend">+</button>
+      <button hx-post="/logout">Cerrar Sesión</button>
+    </div>
   {{ range .Subjects }}
   <details class="subject">
     <summary id="{{ .ID }}">

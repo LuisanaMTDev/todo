@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" type="text/css" href="/app/css/login.css">
+  <title>Todo - login</title>
+</head>
+<body>
+  <form>
+    <label>Nombre de usuario: <input type="text" name="username"></label>
+    <label>Contraseña: <input type="password" name="password" autocomplete="current-password"></label>
+    <button hx-post="/login">Iniciar Sesión</button>
+  </form>
+  <script src="/app/js/htmx.min.js"></script>
+</body>
+</html>
